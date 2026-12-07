@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>VOLT VIPER — Hyper-Arcade Snake Remix</title>
   <style>
     :root {
@@ -47,7 +47,7 @@
       height: 100dvh;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 10px 12px;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
       gap: 8px;
     }
 
@@ -295,6 +295,8 @@
       max-width: 470px;
       max-height: 100%;
       overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
       background: linear-gradient(165deg, rgba(16, 22, 46, 0.96), rgba(9, 12, 26, 0.98));
       border: 1px solid rgba(0, 240, 255, 0.35);
       border-radius: 20px;
@@ -408,7 +410,8 @@
       color: var(--cyan);
       font-family: var(--font-mono);
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 16px;
+      line-height: 1.2;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       margin-top: 2px;
@@ -546,6 +549,8 @@
       gap: 4px;
       max-height: 138px;
       overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
     }
 
     .score-row {
@@ -755,11 +760,12 @@
     /* Responsive adjustments */
     @media (max-width: 740px) {
       .app-shell {
-        padding: 6px 8px;
+        padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
         gap: 6px;
       }
       .hud-bar {
         padding: 6px 10px;
+        gap: 6px 8px;
         flex-wrap: wrap;
       }
       .brand-sub {
@@ -797,9 +803,134 @@
       }
     }
 
+    @media (max-width: 520px) {
+      .hud-bar {
+        padding: 6px 8px;
+        gap: 5px 6px;
+      }
+      .brand-cluster {
+        gap: 6px;
+      }
+      .brand-badge {
+        display: none;
+      }
+      .brand-title {
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+      }
+      .stats-cluster {
+        gap: 8px;
+      }
+      .stat-box {
+        min-width: 46px;
+      }
+      .stat-label {
+        font-size: 0.56rem;
+      }
+      .stat-value {
+        font-size: 0.96rem;
+      }
+      .actions-cluster {
+        gap: 4px;
+      }
+      .icon-btn {
+        width: 31px;
+        height: 31px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+      }
+      .callsign-group {
+        width: 112px;
+      }
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (pointer: coarse) {
       .touch-deck {
         display: flex;
+      }
+    }
+
+    /* Compact mobile landscape mode so the arena never clips vertically */
+    @media (max-height: 520px) {
+      .app-shell {
+        padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+        gap: 4px;
+      }
+      .hud-bar {
+        flex-wrap: nowrap;
+        padding: 4px 8px;
+        gap: 8px;
+        border-radius: 10px;
+      }
+      .brand-badge,
+      .brand-sub {
+        display: none;
+      }
+      .brand-title {
+        font-size: 0.78rem;
+      }
+      .stats-cluster {
+        gap: 10px;
+      }
+      .stat-box {
+        min-width: 48px;
+      }
+      .stat-label {
+        font-size: 0.54rem;
+      }
+      .stat-value {
+        font-size: 0.92rem;
+      }
+      .gauges-cluster {
+        order: 0;
+        width: auto;
+        padding-top: 0;
+        border-top: none;
+        gap: 8px;
+      }
+      .gauge-pill {
+        width: 78px;
+        gap: 2px;
+      }
+      .gauge-top {
+        font-size: 0.56rem;
+      }
+      .meter-track {
+        height: 5px;
+      }
+      .icon-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+      }
+      .touch-deck {
+        padding: 4px 10px;
+        gap: 10px;
+        border-radius: 12px;
+      }
+      .dpad {
+        grid-template-columns: repeat(3, 42px);
+        grid-template-rows: repeat(2, 32px);
+        gap: 4px;
+      }
+      .dpad-btn {
+        font-size: 0.92rem;
+        border-radius: 8px;
+      }
+      .boost-pad {
+        height: 68px;
+        max-width: 148px;
+        border-radius: 11px;
+      }
+      .boost-pad-title {
+        font-size: 0.78rem;
+      }
+      .boost-pad-sub {
+        font-size: 0.56rem;
       }
     }
   </style>
@@ -1289,6 +1420,10 @@
 
       let volt = 100;       // 0..100 Phase Dash energy
       let dashInputHeld = false;
+      const dashSources = { key: false, button: false, doubleTap: false };
+      let swipeTouchId = null;
+      let swipeOrigin = null;
+      let boostPointerId = null;
       let isPhasing = false;
       let phaseSlicesThisDash = 0;
 
@@ -1356,10 +1491,13 @@
 
       function resizeCanvas() {
         const rect = arenaStage.getBoundingClientRect();
-        const availW = Math.max(260, rect.width - 16);
-        const availH = Math.max(220, rect.height - 16);
+        if (rect.width < 40 || rect.height < 40) return;
 
-        cellPx = Math.max(12, Math.floor(Math.min(availW / COLS, availH / ROWS)));
+        const pad = rect.width < 480 || rect.height < 360 ? 8 : 16;
+        const availW = Math.max(80, rect.width - pad);
+        const availH = Math.max(80, rect.height - pad);
+
+        cellPx = Math.max(8, Math.floor(Math.min(availW / COLS, availH / ROWS)));
         boardW = COLS * cellPx;
         boardH = ROWS * cellPx;
 
@@ -1370,6 +1508,12 @@
         canvas.style.height = boardH + 'px';
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function syncTouchToggleState() {
+        const isVis = getComputedStyle(touchDeck).display !== 'none';
+        btnToggleTouch.classList.toggle('active-toggle', isVis);
+        btnToggleTouch.setAttribute('aria-pressed', isVis ? 'true' : 'false');
       }
 
       function addShake(amount) {
@@ -1496,7 +1640,7 @@
         comboTimer = 0;
 
         volt = 100;
-        dashInputHeld = false;
+        clearDashInputs(true);
         isPhasing = false;
         phaseSlicesThisDash = 0;
         runTime = 0;
@@ -1523,7 +1667,7 @@
       function pauseGame() {
         if (gameState !== STATE.PLAYING) return;
         gameState = STATE.PAUSED;
-        dashInputHeld = false;
+        clearDashInputs(true);
         isPhasing = false;
         Sfx.stopDashHum();
         Sfx.uiClick();
@@ -1542,7 +1686,7 @@
         Sfx.stopDashHum();
         Sfx.uiClick();
         gameState = STATE.MENU;
-        dashInputHeld = false;
+        clearDashInputs(true);
         isPhasing = false;
         pauseOverlay.classList.add('hidden');
         gameOverOverlay.classList.add('hidden');
@@ -1552,7 +1696,7 @@
 
       function triggerGameOver(reason) {
         gameState = STATE.GAMEOVER;
-        dashInputHeld = false;
+        clearDashInputs(true);
         isPhasing = false;
         Sfx.crash();
         addShake(0.95);
@@ -1623,13 +1767,28 @@
         }
       }
 
-      function setDashHeld(active) {
+      function clearDashInputs(resetTouchTracking = false) {
+        dashSources.key = false;
+        dashSources.button = false;
+        dashSources.doubleTap = false;
+        dashInputHeld = false;
+        if (resetTouchTracking) {
+          swipeTouchId = null;
+          swipeOrigin = null;
+          boostPointerId = null;
+        }
+        const boostBtn = document.getElementById('btnTouchBoost');
+        if (boostBtn) boostBtn.classList.remove('pressed');
+      }
+
+      function setDashSource(source, active) {
         if (gameState !== STATE.PLAYING) {
-          dashInputHeld = false;
+          clearDashInputs();
           return;
         }
+        dashSources[source] = active;
         if (active) Sfx.init();
-        dashInputHeld = active;
+        dashInputHeld = dashSources.key || dashSources.button || dashSources.doubleTap;
       }
 
       window.addEventListener('keydown', (e) => {
@@ -1698,39 +1857,50 @@
             break;
           case ' ':
           case 'Shift':
-            setDashHeld(true);
+            setDashSource('key', true);
             break;
         }
       });
 
       window.addEventListener('keyup', (e) => {
         if (e.key === ' ' || e.key === 'Shift') {
-          setDashHeld(false);
+          setDashSource('key', false);
         }
       });
 
-      // Instant Continuous Touch Swipe on Canvas (supports chained swipes without lifting finger)
-      let swipeOrigin = null;
+      // Instant Continuous Touch Swipe on Canvas (tracks dedicated touch ID for clean multi-touch)
       let lastTapTime = 0;
+
+      function findTouchById(touchList, id) {
+        for (let i = 0; i < touchList.length; i++) {
+          if (touchList[i].identifier === id) return touchList[i];
+        }
+        return null;
+      }
 
       canvas.addEventListener('touchstart', (e) => {
         if (gameState !== STATE.PLAYING) return;
         e.preventDefault();
         Sfx.init();
-        const t = e.touches[0];
+        if (swipeTouchId !== null) return;
+
+        const t = e.changedTouches[0];
+        if (!t) return;
+        swipeTouchId = t.identifier;
         swipeOrigin = { x: t.clientX, y: t.clientY };
 
         const now = performance.now();
         if (now - lastTapTime < 260) {
-          setDashHeld(true);
+          setDashSource('doubleTap', true);
         }
         lastTapTime = now;
       }, { passive: false });
 
       canvas.addEventListener('touchmove', (e) => {
-        if (gameState !== STATE.PLAYING || !swipeOrigin) return;
+        if (gameState !== STATE.PLAYING || swipeTouchId === null || !swipeOrigin) return;
         e.preventDefault();
-        const t = e.touches[0];
+        const t = findTouchById(e.touches, swipeTouchId);
+        if (!t) return;
         const dx = t.clientX - swipeOrigin.x;
         const dy = t.clientY - swipeOrigin.y;
         const threshold = 18;
@@ -1745,10 +1915,17 @@
         }
       }, { passive: false });
 
-      canvas.addEventListener('touchend', () => {
-        swipeOrigin = null;
-        setDashHeld(false);
-      });
+      function endCanvasSwipe(e) {
+        if (swipeTouchId === null) return;
+        if (findTouchById(e.changedTouches, swipeTouchId)) {
+          swipeTouchId = null;
+          swipeOrigin = null;
+          setDashSource('doubleTap', false);
+        }
+      }
+
+      canvas.addEventListener('touchend', endCanvasSwipe);
+      canvas.addEventListener('touchcancel', endCanvasSwipe);
 
       // On-Screen D-Pad & Phase Dash Button bindings
       function bindDpadButton(el, nx, ny) {
@@ -1772,16 +1949,20 @@
       const btnTouchBoost = document.getElementById('btnTouchBoost');
       btnTouchBoost.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        boostPointerId = e.pointerId;
+        try { btnTouchBoost.setPointerCapture(e.pointerId); } catch (err) {}
         btnTouchBoost.classList.add('pressed');
-        setDashHeld(true);
+        setDashSource('button', true);
       });
-      const stopTouchBoost = () => {
+      const stopTouchBoost = (e) => {
+        if (boostPointerId !== null && e && e.pointerId !== undefined && e.pointerId !== boostPointerId) return;
+        boostPointerId = null;
         btnTouchBoost.classList.remove('pressed');
-        setDashHeld(false);
+        setDashSource('button', false);
       };
       btnTouchBoost.addEventListener('pointerup', stopTouchBoost);
-      btnTouchBoost.addEventListener('pointerleave', stopTouchBoost);
       btnTouchBoost.addEventListener('pointercancel', stopTouchBoost);
+      btnTouchBoost.addEventListener('lostpointercapture', stopTouchBoost);
 
       // UI Button Listeners
       modeBtns.forEach((btn) => {
@@ -1819,13 +2000,13 @@
         if (isVis) {
           touchDeck.style.display = 'none';
           touchDeck.classList.remove('visible');
-          btnToggleTouch.classList.remove('active-toggle');
         } else {
           touchDeck.style.display = 'flex';
           touchDeck.classList.add('visible');
-          btnToggleTouch.classList.add('active-toggle');
         }
+        syncTouchToggleState();
         resizeCanvas();
+        renderFrame();
       });
 
       function handleClearScores(btn) {
@@ -2180,7 +2361,7 @@
           volt = Math.max(0, volt - dt * 42);
           if (volt <= 0.5) {
             isPhasing = false;
-            dashInputHeld = false;
+            clearDashInputs();
             Sfx.stopDashHum();
           }
         } else {
@@ -2583,14 +2764,24 @@
         rafId = window.requestAnimationFrame(loop);
       }
 
-      window.addEventListener('resize', () => {
+      function handleViewportResize() {
+        syncTouchToggleState();
         resizeCanvas();
         renderFrame();
+      }
+
+      window.addEventListener('resize', handleViewportResize);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(handleViewportResize, 120);
       });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportResize);
+      }
 
       window.onload = function () {
         pilotNameInput.value = loadPilotName();
         initAttractSnake();
+        syncTouchToggleState();
         resizeCanvas();
         renderLeaderboards();
         updateHudDOM(true);
